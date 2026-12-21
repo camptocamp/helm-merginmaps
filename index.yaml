@@ -2,6 +2,26 @@ apiVersion: v1
 entries:
   merginmaps:
   - apiVersion: v2
+    created: "2026-12-21T15:45:30.838639065Z"
+    dependencies:
+    - alias: frontend
+      name: custom-pod
+      repository: https://camptocamp.github.io/helm-application
+      version: 2.7.1
+    - alias: server
+      name: custom-pod
+      repository: https://camptocamp.github.io/helm-application
+      version: 2.7.1
+    description: A Helm chart for deploying MerginMaps on Kubernetes
+    digest: 5e02f8fdb53838f42c2a5fc46a36e246c86da864a659bbc07e80b693231e44a8
+    home: https://merginmaps.com/
+    name: merginmaps
+    sources:
+    - https://github.com/MerginMaps/mergin
+    urls:
+    - https://github.com/camptocamp/helm-merginmaps/releases/download/0.5.1/merginmaps-0.5.1.tgz
+    version: 0.5.1
+  - apiVersion: v2
     created: "2026-12-21T14:01:48.4387584Z"
     dependencies:
     - alias: frontend
@@ -301,4 +321,4 @@ entries:
     urls:
     - https://github.com/camptocamp/helm-merginmaps/releases/download/0.1.0/merginmaps-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-21T14:01:48.438815402Z"
+generated: "2026-12-21T15:45:30.838736751Z"
