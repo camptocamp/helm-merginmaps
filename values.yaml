@@ -274,6 +274,11 @@ server:
               cpu: 500m
               memory: 512Mi
 
+          # The worker cleans TEMP_DIR, removes the deleted projects and prepares the projects zip archives
+          volumeMounts:
+            /data:
+              name: datadir
+
       volumes:
         datadir:
           persistentVolumeClaim:

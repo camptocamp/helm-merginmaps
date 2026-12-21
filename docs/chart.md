@@ -45,7 +45,7 @@ Deployment server
   container: server-gunicorn (merginmaps-backend:<tag>)
   container: celery-beat     (same image)
   container: celery-worker   (same image)
-  all three mount the shared PVC at /data
+  server-gunicorn and celery-worker mount the shared PVC at /data (celery-beat only schedules the tasks)
 ```
 
 Both Deployments, their Services, and all the pod plumbing are produced by the base chart `custom-pod`. The chart itself only adds the PVC, the nginx ConfigMap, and the values that describe the workloads.
@@ -179,6 +179,7 @@ Defaults (all rendered as string values):
     - `command: celery -A application.celery worker --loglevel info`
     - env = `envVariables` + `celeryEnvVariables`
     - same livenessProbe and resources as celery-beat
+    - mounts `/data` (cleans `TEMP_DIR`, removes the deleted projects, prepares the projects zip archives in `PROJECTS_ARCHIVES_DIR`)
   - `volumes.datadir` points to PVC `merginmaps-data`
 
 ## Custom templates
@@ -187,7 +188,7 @@ The chart defines only two templates of its own (no `_helpers.tpl`).
 
 ### templates/pvc.yaml
 
-Creates the shared volume used by all four containers:
+Creates the shared volume used by the `frontend`, `server-gunicorn` and `celery-worker` containers:
 
 ```yaml
 name: {{ $.Values.fullnameOverride | default $.Release.Name }}-data
@@ -197,7 +198,9 @@ spec:
   resources.requests.storage: {{ $.Values.pvc.size }} # 200Gi
 ```
 
-All four containers of both deployments mount this PVC at `/data`. The frontend needs it so nginx can serve `/download/` via X-Accel from the same files the server writes.
+These containers mount this PVC at `/data`. The frontend needs it so nginx can serve `/download/` via X-Accel from the same files the server and the worker write.
+
+> Before `0.5.1`, `celery-worker` didn't mount the PVC: the nightly clean up of `TEMP_DIR` (`/data/tmp`) failed and the directory grew, and since MerginMaps `2025.5.0` the projects zip archives prepared by the worker can't be served.
 
 ### templates/nginx-cm.yaml
 
