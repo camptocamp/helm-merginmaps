@@ -3,17 +3,19 @@ ingress-test: *ingress
 
 backendImage: &backendImage
   repository: lutraconsulting/merginmaps-backend
-  tag: "2025.2.2"
+  tag: "2025.7.3"
 
 frontendImage: &frontendImage
   repository: lutraconsulting/merginmaps-frontend
-  tag: "2025.2.2"
+  tag: "2025.7.3"
 
 envVariables: &envVariables
   COLLECT_STATISTICS:
     value: "false"
   DEFAULT_STORAGE_SIZE:
     value: "100000000"
+  DIAGNOSTIC_LOGS_DIR:
+    value: /data/diagnostic_logs
   GEODIFF_LOGGER_LEVEL:
     value: "2"
   GLOBAL_READ:
@@ -40,8 +42,6 @@ envVariables: &envVariables
     value: "1"
   USE_X_ACCEL:
     value: "true"
-  VERSION:
-    value: 2025.2.2
 
 celeryEnvVariables: &celeryEnvVariables
   GEVENT_WORKER:
