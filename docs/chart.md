@@ -230,13 +230,13 @@ helm template myrel . --set pvc.size=8Gi
 
 ## Release and versioning caveat
 
-CI (`.github/workflows/main.yaml`) runs on push/PR against a Helm matrix (`latest` + `3.11.0`):
+CI (`.github/workflows/main.yaml`) runs on push on `master`, on tags and on PR, against a Helm matrix (`latest` + `3.11.0`):
 
 1. `helm dependency update .`
 2. `helm lint .`
 3. `helm template merginmaps .`
-4. Publish (`c2cciutils-publish`, only on `helm: latest` and when the `HAS_SECRETS` repo secret is set). Publishing config lives in `ci/config.yaml` (`publish.helm.folders: [.]`).
-5. On tag push, dispatches a `changelog` workflow event.
+
+Then the `publish` job, when all the matrix jobs succeed, runs [tag-publish](https://github.com/camptocamp/tag-publish) (`.github/publish.yaml`, dependencies locked in `.github/publish/`) with the `GITHUB_TOKEN` only. On a tag, it publishes the chart with the tag as version.
 
 The chart is published as a classic Helm chart repository on GitHub Pages (`gh-pages` branch):
 
