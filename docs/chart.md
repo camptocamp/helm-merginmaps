@@ -37,8 +37,8 @@ The chart deploys a Mergin Maps server composed of four containers grouped in tw
 ```
 Deployment frontend (nginx)
   container: frontend (merginmaps-frontend:<tag>)
-    - serves the SPA on :8080
-    - proxies /v1, /v2, /app, /ping, /config, /admin to the server Service
+    - serves the SPA on :8080, and the admin SPA on /admin
+    - proxies /v1, /v2, /app, /ping, /config to the server Service
       target: http://<release>-server-server:5000
     - mounts the shared PVC at /data (serves /download/ with X-Accel)
 
