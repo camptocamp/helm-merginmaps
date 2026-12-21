@@ -28,21 +28,21 @@ This document is the handover reference for the maintainers of the `merginmaps` 
 
 **Repository:** <https://github.com/camptocamp/helm-merginmaps>
 **Chart name:** `merginmaps`
-**Chart version:** `0.2.9` in `Chart.yaml`, but the published tags go up to `0.4.1` (see [Release and versioning caveat](#release-and-versioning-caveat)).
+**Chart version:** `0.5.0` (see [Release and versioning caveat](#release-and-versioning-caveat)).
 **Application:** [MerginMaps](https://merginmaps.com/) Community Edition (upstream: <https://github.com/MerginMaps/mergin>).
-**Images:** `lutraconsulting/merginmaps-backend` and `lutraconsulting/merginmaps-frontend`, pinned to the same tag (currently `2025.2.2`).
+**Images:** `lutraconsulting/merginmaps-backend` and `lutraconsulting/merginmaps-frontend`, pinned to the same tag (default `2025.7.3`, client projects set their own; see the [versions table](../README.md#versions)).
 
 The chart deploys a Mergin Maps server composed of four containers grouped in two Deployments, plus a shared PersistentVolumeClaim and an nginx configuration:
 
 ```
 Deployment frontend (nginx)
-  container: frontend (merginmaps-frontend:2025.2.2)
+  container: frontend (merginmaps-frontend:<tag>)
     - serves the SPA on :8080
     - proxies /v1, /v2, /app, /ping, /config, /admin to the server Service
       target: http://<release>-server-server:5000
 
 Deployment server
-  container: server-gunicorn (merginmaps-backend:2025.2.2)
+  container: server-gunicorn (merginmaps-backend:<tag>)
   container: celery-beat     (same image)
   container: celery-worker   (same image)
   all three mount the shared PVC at /data
@@ -104,8 +104,8 @@ The full file is `values.yaml`. The top of the file defines YAML anchors that ar
 | Key                           | Default                                                    | Purpose                                                            |
 | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
 | `ingress` / `ingress-test`    | `{}`                                                       | Anchor used by both sub-charts (empty = disabled).                 |
-| `backendImage`                | repo `lutraconsulting/merginmaps-backend`, tag `2025.2.2`  | Anchor for the server containers.                                  |
-| `frontendImage`               | repo `lutraconsulting/merginmaps-frontend`, tag `2025.2.2` | Anchor for the frontend container.                                 |
+| `backendImage`                | repo `lutraconsulting/merginmaps-backend`, tag `2025.7.3`  | Anchor for the server containers.                                  |
+| `frontendImage`               | repo `lutraconsulting/merginmaps-frontend`, tag `2025.7.3` | Anchor for the frontend container.                                 |
 | `envVariables`                | see [below](#envvariables-mergin-server-environment)       | Anchor for the Mergin server environment.                          |
 | `celeryEnvVariables`          | `GEVENT_WORKER=true`, `NO_MONKEY_PATCH=false`              | Anchor merged into the celery containers.                          |
 | `global.image.pullPolicy`     | `Always`                                                   | Passed down to all containers.                                     |
@@ -119,24 +119,26 @@ The full file is `values.yaml`. The top of the file defines YAML anchors that ar
 
 Defaults (all rendered as string values):
 
-| Variable                 | Default             | Meaning                                                                                 |
-| ------------------------ | ------------------- | --------------------------------------------------------------------------------------- |
-| `COLLECT_STATISTICS`     | `false`             | Telemetry collection.                                                                   |
-| `DEFAULT_STORAGE_SIZE`   | `100000000`         | Default per-workspace quota (bytes).                                                    |
-| `GEODIFF_LOGGER_LEVEL`   | `2`                 | Geodiff logging verbosity.                                                              |
-| `GLOBAL_READ`            | `false`             | Allow anonymous read.                                                                   |
-| `GLOBAL_WRITE`           | `false`             | Allow anonymous write (client projects often override to `true`).                       |
-| `GLOBAL_STORAGE`         | `210748364800`      | Global quota (bytes, roughly 196 GiB). Must fit the PVC.                                |
-| `GLOBAL_WORKSPACE`       | `mergin`            | Default global workspace name.                                                          |
-| `LOCAL_PROJECTS`         | `/data`             | Where project data lives (the shared PVC).                                              |
-| `MAINTENANCE_FILE`       | `/data/MAINTENANCE` | Presence of this file puts the server in maintenance mode.                              |
-| `MAX_CHUNK_SIZE`         | `10485760`          | Max upload chunk size (bytes).                                                          |
-| `MAIL_SUPPRESS_SEND`     | `1`                 | Disables email sending by default. Client projects override it with real SMTP settings. |
-| `PORT`                   | `5000`              | Gunicorn listen port (matches the server Service).                                      |
-| `TEMP_DIR`               | `/data/tmp`         | Temp dir on the shared volume.                                                          |
-| `USER_SELF_REGISTRATION` | `1`                 | Allow self-registration.                                                                |
-| `USE_X_ACCEL`            | `true`              | Use nginx X-Accel for file downloads.                                                   |
-| `VERSION`                | `2025.2.2`          | Mergin version string. Keep in sync with the image tags.                                |
+| Variable                 | Default                 | Meaning                                                                                 |
+| ------------------------ | ----------------------- | --------------------------------------------------------------------------------------- |
+| `COLLECT_STATISTICS`     | `false`                 | Telemetry collection.                                                                   |
+| `DEFAULT_STORAGE_SIZE`   | `100000000`             | Default per-workspace quota (bytes).                                                    |
+| `DIAGNOSTIC_LOGS_DIR`    | `/data/diagnostic_logs` | Diagnostic logs sent by the clients (the image default is not writable).                |
+| `GEODIFF_LOGGER_LEVEL`   | `2`                     | Geodiff logging verbosity.                                                              |
+| `GLOBAL_READ`            | `false`                 | Allow anonymous read.                                                                   |
+| `GLOBAL_WRITE`           | `false`                 | Allow anonymous write (client projects often override to `true`).                       |
+| `GLOBAL_STORAGE`         | `210748364800`          | Global quota (bytes, roughly 196 GiB). Must fit the PVC.                                |
+| `GLOBAL_WORKSPACE`       | `mergin`                | Default global workspace name.                                                          |
+| `LOCAL_PROJECTS`         | `/data`                 | Where project data lives (the shared PVC).                                              |
+| `MAINTENANCE_FILE`       | `/data/MAINTENANCE`     | Presence of this file puts the server in maintenance mode.                              |
+| `MAX_CHUNK_SIZE`         | `10485760`              | Max upload chunk size (bytes).                                                          |
+| `MAIL_SUPPRESS_SEND`     | `1`                     | Disables email sending by default. Client projects override it with real SMTP settings. |
+| `PORT`                   | `5000`                  | Gunicorn listen port (matches the server Service).                                      |
+| `TEMP_DIR`               | `/data/tmp`             | Temp dir on the shared volume.                                                          |
+| `USER_SELF_REGISTRATION` | `1`                     | Allow self-registration.                                                                |
+| `USE_X_ACCEL`            | `true`                  | Use nginx X-Accel for file downloads.                                                   |
+
+`VERSION` is not set: the server reads its version from the image. Setting it would override the version reported to the clients.
 
 ### frontend sub-chart
 
@@ -201,22 +203,24 @@ All four containers of both deployments mount this PVC at `/data`. The frontend 
 
 ConfigMap `<fullnameOverride|release>-nginx-conf` containing the frontend nginx `default.conf`. It is mounted at `/etc/nginx/conf.d` in the frontend container. Behavior:
 
-| Location                             | Action                                                                                                    |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `/`                                  | Serves the SPA from `/usr/share/nginx/html/app/` with a `try_files` fallback.                             |
-| `~ /v1/project/download/`            | Proxies to `<release>-server-server:5000` with buffering disabled (needed for streamed project download). |
-| `~ ^/(v1/\|v2/\|app/\|ping\|config)` | Proxies to `<release>-server-server:5000`.                                                                |
-| `~ ^/admin($\|/)`                    | Serves the admin SPA from `/usr/share/nginx/html`.                                                        |
-| `/download/`                         | `internal`; `alias /data/` (X-Accel file serving from the shared PVC).                                    |
+| Location                             | Action                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `/`                                  | Serves the SPA from `/usr/share/nginx/html/app/` with a `try_files` fallback.             |
+| `~ /app/projects/([^/]+)/download`   | Proxies to `<release>-server-server:5000` with buffering disabled (project zip download). |
+| `~ ^/(v1/\|v2/\|app/\|ping\|config)` | Proxies to `<release>-server-server:5000`.                                                |
+| `~ ^/admin($\|/)`                    | Serves the admin SPA from `/usr/share/nginx/html`.                                        |
+| `/download/`                         | `internal`; `alias /data/` (X-Accel file serving from the shared PVC).                    |
 
-It also sets `client_max_body_size 4G` globally.
+It also sets `client_max_body_size 4G` globally, and hides the `X-Trace-Id` response header of the server.
+
+The configuration follows the upstream `deployment/common/nginx.conf` of the supported MerginMaps versions (see the [versions table](../README.md#versions)).
 
 ## Known limitations and gotchas
 
 1. **Gunicorn livenessProbe is disabled.** The default server image has no `curl`, so the probe is commented out with a `FIXME` in `values.yaml`. The container only restarts on readiness failure. The Demo client overrides it with a `curl`-based probe because its image ships curl.
 2. **The nginx proxy target is hard-coded** to `<release>-server-server:5000`. Setting `fullnameOverride` on the `server` sub-chart (not the parent) would silently break proxying.
 3. **`GLOBAL_STORAGE` (default 210748364800, roughly 196 GiB) must fit the PVC** (default 200Gi). If you shrink the PVC, shrink `GLOBAL_STORAGE` too (the Demo project sets both to 8Gi).
-4. **No migration or init Jobs are defined.** Database schema migrations are handled by the Mergin application itself at startup (via the gunicorn entrypoint). There is no backup CronJob either; backups are out of chart scope.
+4. **No migration or init Jobs are defined.** Database schema migrations are not run at startup: they must be run manually (`flask db upgrade`) as described in the [upstream upgrade guide](https://merginmaps.com/docs/server/upgrade/). There is no backup CronJob either; backups are out of chart scope.
 
 ## Local development and checks
 
@@ -246,13 +250,16 @@ helm repo update
 helm search repo merginmaps
 ```
 
-> **Versioning caveat:** `Chart.yaml` still says `version: 0.2.9` while releases have been tagged up to `0.4.1` (tags `0.3.0`, `0.4.0`, and `0.4.1` were cut without bumping `Chart.yaml`). Client projects pin `0.4.1`. When you release, decide on a policy: either bump `Chart.yaml` in lockstep with tags (recommended, so `helm search` reports the true version), or keep the current tag-based workflow and document it. Never rely on the `Chart.yaml` version field alone; check `git tag` for the real release state.
+> **Versioning policy:** the tags `0.3.0` to `0.4.1` were cut without bumping `Chart.yaml` (it said `0.2.9`). Since `0.5.0`, `Chart.yaml` is bumped in lockstep with the tag.
+
+A new chart release is only needed when the chart templates or defaults must change for a new MerginMaps version (for example the nginx configuration). The client projects set the MerginMaps version with the image tags, and the [versions table](../README.md#versions) gives the MerginMaps versions supported by each chart version.
 
 ### Updating the Mergin images
 
-1. Bump the `tag` in the `backendImage` and `frontendImage` anchors and the `VERSION` env variable (all in `values.yaml`).
-2. Bump `Chart.yaml`/tag per the versioning policy above.
-3. Run `helm lint` and `helm template` locally, then push. CI validates and publishes.
+1. Read the [upstream upgrade guide](https://merginmaps.com/docs/server/upgrade/) and compare the upstream `deployment/common/nginx.conf` and `.prod.env` with the chart.
+2. If nothing changes in the chart, only add the version to the [versions table](../README.md#versions).
+3. Otherwise, change the chart, bump the `tag` in the `backendImage` and `frontendImage` anchors (in `values.yaml`), bump `Chart.yaml`, and add a line to the versions table.
+4. Run `helm lint` and `helm template` locally, then push. CI validates and publishes.
 
 ### Updating the base chart (custom-pod)
 
