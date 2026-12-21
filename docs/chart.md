@@ -40,6 +40,7 @@ Deployment frontend (nginx)
     - serves the SPA on :8080
     - proxies /v1, /v2, /app, /ping, /config, /admin to the server Service
       target: http://<release>-server-server:5000
+    - mounts the shared PVC at /data (serves /download/ with X-Accel)
 
 Deployment server
   container: server-gunicorn (merginmaps-backend:<tag>)
