@@ -47,9 +47,9 @@ envVariables: &envVariables
 
 celeryEnvVariables: &celeryEnvVariables
   GEVENT_WORKER:
-    value: "true"
-  NO_MONKEY_PATCH:
     value: "false"
+  NO_MONKEY_PATCH:
+    value: "true"
 
 global:
   image:
@@ -173,6 +173,8 @@ server:
 
           env:
             <<: [*envVariables]
+            GEVENT_WORKER:
+              value: "true"
 
           readinessProbe:
             httpGet:
