@@ -16,6 +16,8 @@ envVariables: &envVariables
     value: "100000000"
   DIAGNOSTIC_LOGS_DIR:
     value: /data/diagnostic_logs
+  FLASK_APP:
+    value: application
   GEODIFF_LOGGER_LEVEL:
     value: "2"
   GLOBAL_READ:
@@ -45,9 +47,9 @@ envVariables: &envVariables
 
 celeryEnvVariables: &celeryEnvVariables
   GEVENT_WORKER:
-    value: "true"
-  NO_MONKEY_PATCH:
     value: "false"
+  NO_MONKEY_PATCH:
+    value: "true"
 
 global:
   image:
@@ -171,6 +173,8 @@ server:
 
           env:
             <<: [*envVariables]
+            GEVENT_WORKER:
+              value: "true"
 
           readinessProbe:
             httpGet:

@@ -108,7 +108,7 @@ The full file is `values.yaml`. The top of the file defines YAML anchors that ar
 | `backendImage`                | repo `lutraconsulting/merginmaps-backend`, tag `2025.7.3`  | Anchor for the server containers.                                  |
 | `frontendImage`               | repo `lutraconsulting/merginmaps-frontend`, tag `2025.7.3` | Anchor for the frontend container.                                 |
 | `envVariables`                | see [below](#envvariables-mergin-server-environment)       | Anchor for the Mergin server environment.                          |
-| `celeryEnvVariables`          | `GEVENT_WORKER=true`, `NO_MONKEY_PATCH=false`              | Anchor merged into the celery containers.                          |
+| `celeryEnvVariables`          | `GEVENT_WORKER=false`, `NO_MONKEY_PATCH=true`              | Anchor merged into the celery containers.                          |
 | `global.image.pullPolicy`     | `Always`                                                   | Passed down to all containers.                                     |
 | `global.revisionHistoryLimit` | `3` (base default)                                         | Overridable per deployment (the client projects set `0`).          |
 | `fullnameOverride`            | `{}` (empty dict, odd but harmless)                        | Used by the custom templates only (PVC and nginx ConfigMap names). |
@@ -125,6 +125,7 @@ Defaults (all rendered as string values):
 | `COLLECT_STATISTICS`     | `false`                 | Telemetry collection.                                                                   |
 | `DEFAULT_STORAGE_SIZE`   | `100000000`             | Default per-workspace quota (bytes).                                                    |
 | `DIAGNOSTIC_LOGS_DIR`    | `/data/diagnostic_logs` | Diagnostic logs sent by the clients (the image default is not writable).                |
+| `FLASK_APP`              | `application`           | Flask application of the CLI (`flask db ...`, `flask user ...`).                        |
 | `GEODIFF_LOGGER_LEVEL`   | `2`                     | Geodiff logging verbosity.                                                              |
 | `GLOBAL_READ`            | `false`                 | Allow anonymous read.                                                                   |
 | `GLOBAL_WRITE`           | `false`                 | Allow anonymous write (client projects often override to `true`).                       |
@@ -166,7 +167,7 @@ Defaults (all rendered as string values):
   - `service`: ClusterIP, `servicePort: 5000`, port `http` 5000
   - container `server-gunicorn`:
     - `command: gunicorn --config config.py application:application`
-    - env = `envVariables`
+    - env = `envVariables` + `GEVENT_WORKER=true` (gevent worker class)
     - readinessProbe `httpGet /ping` port 5000
     - livenessProbe disabled (see [Known limitations and gotchas](#known-limitations-and-gotchas))
     - resources: requests 100m/128Mi, limits 1 CPU / 2Gi
