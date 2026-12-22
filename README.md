@@ -13,8 +13,8 @@ See the [chart documentation](docs/chart.md).
 The MerginMaps version is set by the image tags (`backendImage` and `frontendImage` anchors in the chart
 default values, overridden in the client projects).
 
-A chart version supports several MerginMaps versions: a new chart release is only made when the chart
-must change for a new MerginMaps version.
+A chart version supports several MerginMaps versions: a new minor chart version is only made when the
+chart must change for a new MerginMaps version, the patch versions contain fixes.
 
 | Chart   | MerginMaps   | Notes                                                                                                                      |
 | ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
