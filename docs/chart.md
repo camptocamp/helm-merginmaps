@@ -125,6 +125,7 @@ Defaults (all rendered as string values):
 | `COLLECT_STATISTICS`     | `false`                 | Telemetry collection.                                                                   |
 | `DEFAULT_STORAGE_SIZE`   | `100000000`             | Default per-workspace quota (bytes).                                                    |
 | `DIAGNOSTIC_LOGS_DIR`    | `/data/diagnostic_logs` | Diagnostic logs sent by the clients (the image default is not writable).                |
+| `FLASK_APP`              | `application`           | Flask application of the CLI (`flask db ...`, `flask user ...`).                        |
 | `GEODIFF_LOGGER_LEVEL`   | `2`                     | Geodiff logging verbosity.                                                              |
 | `GLOBAL_READ`            | `false`                 | Allow anonymous read.                                                                   |
 | `GLOBAL_WRITE`           | `false`                 | Allow anonymous write (client projects often override to `true`).                       |

@@ -16,6 +16,8 @@ envVariables: &envVariables
     value: "100000000"
   DIAGNOSTIC_LOGS_DIR:
     value: /data/diagnostic_logs
+  FLASK_APP:
+    value: application
   GEODIFF_LOGGER_LEVEL:
     value: "2"
   GLOBAL_READ:
